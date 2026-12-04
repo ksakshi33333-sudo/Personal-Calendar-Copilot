@@ -108,7 +108,6 @@ def add_task(title, description, duration, deadline, priority):
         raise ValueError("Deadline must be in the future.")
 
     connection = get_connection()
-
     cursor = connection.cursor()
 
     # Check for duplicate tasks
@@ -123,18 +122,16 @@ def add_task(title, description, duration, deadline, priority):
     existing_task = cursor.fetchone()
 
     if existing_task:
-
         connection.close()
-
         print(
             "Warning: A task with the same title "
             "and deadline already exists."
         )
-
         return None
 
     timestamp = now.isoformat()
 
+    # Insert the new task
     cursor.execute("""
         INSERT INTO tasks (
             title,
@@ -157,6 +154,7 @@ def add_task(title, description, duration, deadline, priority):
         timestamp
     ))
 
+    task_id = cursor.lastrowid
     task_key = f"T{task_id:03d}"
 
     cursor.execute("""
@@ -166,7 +164,6 @@ def add_task(title, description, duration, deadline, priority):
     """, (task_key, task_id))
 
     connection.commit()
-
     connection.close()
 
     print(
